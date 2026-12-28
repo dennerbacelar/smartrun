@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
 .bottom-nav {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

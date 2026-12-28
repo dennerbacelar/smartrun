@@ -1,8 +1,17 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .workouts-page {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .workouts-header {
@@ -48,7 +57,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 20px 24px;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 20px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -297,6 +307,7 @@
 }
 
 .year-month-card {
+  flex-shrink: 0;
   width: 100%;
   text-align: left;
   border-radius: 16px;
