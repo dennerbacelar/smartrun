@@ -1,0 +1,358 @@
+.home-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .date-label {
+    margin: 0;
+    font-size: 12px;
+    color: var(--white-muted);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin: 2px 0 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+}
+
+.modality-switch {
+  display: inline-flex;
+  background: var(--graphite-surface);
+  border: 1px solid var(--graphite-border);
+  border-radius: 999px;
+  padding: 4px;
+
+  button {
+    border: none;
+    background: transparent;
+    color: var(--white-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    &.active {
+      background: var(--turquoise);
+      color: var(--turquoise-ink);
+      font-weight: 700;
+    }
+  }
+}
+
+.weekly-card {
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #1f242d 0%, #1b2028 60%, #152827 100%);
+  border: 1px solid #2f3744;
+  padding: 16px;
+}
+
+.weekly-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.streak-col {
+  min-width: 68px;
+  padding-right: 10px;
+  border-right: 1px solid rgba(49, 55, 68, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .streak-value {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    strong {
+      font-size: 24px;
+      font-weight: 800;
+    }
+  }
+
+  .streak-label {
+    font-size: 12px;
+    color: var(--white-muted);
+    margin-top: 4px;
+  }
+}
+
+.week-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 2px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+
+  &.is-today {
+    background: var(--turquoise-dim);
+    border-color: var(--turquoise-border);
+
+    .weekday-text {
+      color: var(--turquoise);
+      font-weight: 700;
+    }
+  }
+
+  &.is-done {
+    background: var(--graphite-elevated);
+    border-color: var(--graphite-border);
+  }
+
+  .weekday-text {
+    font-size: 12px;
+    color: var(--white-muted);
+    font-weight: 600;
+  }
+
+  .day-number {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .day-marker {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .fire-emoji {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .dot {
+    border-radius: 999px;
+
+    &--planned {
+      width: 6px;
+      height: 6px;
+      background: rgba(20, 217, 196, 0.45);
+    }
+
+    &--rest {
+      width: 4px;
+      height: 4px;
+      background: var(--graphite-border);
+    }
+  }
+}
+
+.weekly-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(49, 55, 68, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--white-muted);
+
+  strong {
+    color: var(--white-start);
+
+    &.goal-reached {
+      color: var(--turquoise);
+    }
+  }
+}
+
+.last-workout-card {
+  border-radius: var(--radius-xl);
+  background: var(--graphite-surface);
+  border: 1px solid #2d3340;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  .card-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--white-muted);
+  }
+
+  .card-date {
+    display: block;
+    font-size: 12px;
+    color: var(--turquoise);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .card-empty {
+    display: block;
+    font-size: 12px;
+    color: var(--white-muted);
+    margin-top: 2px;
+  }
+}
+
+.level-pill {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--turquoise-dim);
+  color: var(--turquoise);
+}
+
+.card-body {
+  .level-summary {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .level-meta {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--white-muted);
+  }
+}
+
+.card-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--white-muted);
+  padding-top: 2px;
+}
+
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+
+  &--warm {
+    background: var(--amber-warm);
+  }
+
+  &--effort {
+    background: var(--turquoise);
+  }
+
+  &--recovery {
+    background: rgba(242, 244, 247, 0.38);
+  }
+}
+
+.history-link {
+  color: var(--turquoise);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.home-cta-footer {
+  flex-shrink: 0;
+  padding: 12px 20px 16px;
+  background: var(--graphite-bg);
+  border-top: 1px solid #232833;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-status {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--white-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  &--done {
+    color: var(--turquoise);
+    font-weight: 600;
+  }
+}
+
+.btn-start {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  background: var(--turquoise);
+  color: var(--turquoise-ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(20, 217, 196, 0.22);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+}

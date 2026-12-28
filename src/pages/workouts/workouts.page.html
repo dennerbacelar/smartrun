@@ -1,0 +1,175 @@
+<div class="workouts-page">
+  <header class="workouts-header">
+    <h1>Treinos</h1>
+    <div class="mode-switch" role="group" aria-label="Visualização do calendário">
+      <button
+        type="button"
+        [class.active]="calendarMode() === 'month'"
+        (click)="setMode('month')"
+      >
+        Mensal
+      </button>
+      <button
+        type="button"
+        [class.active]="calendarMode() === 'year'"
+        (click)="setMode('year')"
+      >
+        Ano todo
+      </button>
+    </div>
+  </header>
+
+  <div class="workouts-scroll">
+    <!-- Cards de resumo (Figura 3) -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">
+          <span>{{ stats().weeklyStreak > 0 ? '🔥' : '🕯️' }}</span>
+          <strong class="tabular-nums">{{ stats().weeklyStreak }}</strong>
+        </div>
+        <span class="stat-label">Semanas seguidas</span>
+      </div>
+
+      <div class="stat-card stat-card--accent">
+        <div class="stat-value">
+          <span>🏃</span>
+          <strong class="tabular-nums">{{ stats().yearlyWorkouts }}</strong>
+        </div>
+        <span class="stat-label">Treinos em {{ viewYear() }}</span>
+      </div>
+    </section>
+
+    @if (calendarMode() === 'month') {
+      <!-- Navegador de mês -->
+      <div class="month-nav">
+        <button type="button" class="nav-arrow" (click)="prevMonth()" aria-label="Mês anterior">‹</button>
+        <strong>{{ monthLabel() }}</strong>
+        <button type="button" class="nav-arrow" (click)="nextMonth()" aria-label="Próximo mês">›</button>
+      </div>
+
+      <!-- Grade Mensal (S T Q Q S S D) -->
+      <div class="month-grid-wrapper">
+        <div class="weekday-row">
+          @for (letter of weekdays; track $index) {
+            <span>{{ letter }}</span>
+          }
+        </div>
+
+        <div class="days-grid">
+          @for (cell of monthGrid(); track $index) {
+            @if (cell.inCurrentMonth) {
+              <button
+                type="button"
+                class="day-cell"
+                [class.is-selected]="cell.dateKey === selectedDateKey()"
+                [class.is-today]="cell.isToday && cell.dateKey !== selectedDateKey()"
+                (click)="selectDate(cell.dateKey)"
+              >
+                <span class="tabular-nums">{{ pad2(cell.dayNumber) }}</span>
+                <span class="check-slot">
+                  @if (cell.completed) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  }
+                </span>
+              </button>
+            } @else {
+              <div class="day-cell day-cell--outside">
+                <span class="tabular-nums">{{ pad2(cell.dayNumber) }}</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Detalhe do dia selecionado (Figura 3) -->
+      <section class="day-detail">
+        <div class="day-detail-header">
+          <strong>{{ selectedDateLabel() }}</strong>
+          <button type="button" class="btn-log" (click)="showManualModal.set(true)">
+            + Registrar treino
+          </button>
+        </div>
+
+        @if (selectedDayWorkouts().length > 0) {
+          <div class="workout-items">
+            @for (w of selectedDayWorkouts(); track w.id) {
+              <div class="workout-item">
+                <div class="workout-item-left">
+                  <span class="fire-icon">🔥</span>
+                  <div>
+                    <strong>{{ getModalityName(w.modality) }} • Nível {{ w.level }}</strong>
+                    <span>{{ formatDurationMinutes(w.durationSec) }} min concluídos</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-remove" (click)="removeWorkout(w.id)">
+                  Remover
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-msg">Nenhum treino registrado nesta data</p>
+        }
+      </section>
+    } @else {
+      <!-- Visão do Ano Todo (Mês atual primeiro) -->
+      <div class="year-nav">
+        <span>Mês atual primeiro • Toque para abrir</span>
+        <div class="year-arrows">
+          <button type="button" (click)="changeYear(-1)">‹</button>
+          <strong class="tabular-nums">{{ viewYear() }}</strong>
+          <button type="button" (click)="changeYear(1)">›</button>
+        </div>
+      </div>
+
+      <div class="year-months-list">
+        @for (m of yearMonths(); track m.monthIndex) {
+          <button
+            type="button"
+            class="year-month-card"
+            [class.is-current]="m.isCurrentMonth"
+            (click)="openMonthFromYear(m.monthIndex)"
+          >
+            <div class="ym-header">
+              <div class="ym-title">
+                <strong>{{ m.monthName }} {{ m.year }}</strong>
+                @if (m.isCurrentMonth) {
+                  <span class="current-pill">Atual</span>
+                }
+              </div>
+              <span class="ym-count" [class.has-items]="m.completedCount > 0">
+                {{ m.completedCount }} {{ m.completedCount === 1 ? 'treino' : 'treinos' }}
+              </span>
+            </div>
+
+            <div class="ym-days-grid">
+              @for (d of m.days; track $index) {
+                @if (d.inCurrentMonth) {
+                  <div
+                    class="ym-day tabular-nums"
+                    [class.is-done]="d.completed"
+                    [class.is-today]="d.isToday && !d.completed"
+                  >
+                    {{ d.dayNumber }}
+                  </div>
+                } @else {
+                  <div class="ym-day ym-day--empty"></div>
+                }
+              }
+            </div>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@if (showManualModal()) {
+  <sr-manual-log-modal
+    [dateKey]="selectedDateKey()"
+    (closed)="showManualModal.set(false)"
+    (saved)="onManualSave($event)"
+  />
+}

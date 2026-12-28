@@ -1,0 +1,19 @@
+{
+  "name": "SmartRun — Treino Intervalado",
+  "short_name": "SmartRun",
+  "description": "Controle de treino intervalado offline para Esteira e Bike Indoor.",
+  "theme_color": "#15181D",
+  "background_color": "#15181D",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

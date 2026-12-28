@@ -1,0 +1,38 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Registrar treino">
+    <div class="modal-header">
+      <h3>Registrar treino</h3>
+      <p>Data: {{ formattedDate() }}</p>
+    </div>
+
+    <div class="form-group">
+      <label for="manual-modality">Modalidade</label>
+      <select
+        id="manual-modality"
+        [ngModel]="modality()"
+        (ngModelChange)="onModalityChange($event)"
+      >
+        <option value="esteira">🏃 Esteira</option>
+        <option value="bike">🚴 Bike Indoor</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="manual-level">Nível concluído</label>
+      <select
+        id="manual-level"
+        [ngModel]="level()"
+        (ngModelChange)="onLevelChange($event)"
+      >
+        @for (lv of availableLevels(); track lv.level) {
+          <option [value]="lv.level">Nível {{ lv.level }} — {{ lv.summary }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="closed.emit()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="confirmSave()">Salvar 🔥</button>
+    </div>
+  </div>
+</div>

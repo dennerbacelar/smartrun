@@ -1,0 +1,128 @@
+<div class="home-page">
+  <div class="home-scroll">
+    <header class="home-header">
+      <div>
+        <p class="date-label">{{ monthHeader }}</p>
+        <h1>SmartRun</h1>
+      </div>
+
+      <div class="modality-switch" role="group" aria-label="Modalidade">
+        <button
+          type="button"
+          [class.active]="modality() === 'esteira'"
+          (click)="selectModality('esteira')"
+        >
+          Esteira
+        </button>
+        <button
+          type="button"
+          [class.active]="modality() === 'bike'"
+          (click)="selectModality('bike')"
+        >
+          Bike
+        </button>
+      </div>
+    </header>
+
+    <!-- Calendário Semanal (Figura 2) -->
+    <section class="weekly-card">
+      <div class="weekly-main">
+        <div class="streak-col">
+          <div class="streak-value">
+            <span>{{ stats().weeklyStreak > 0 ? '🔥' : '🕯️' }}</span>
+            <strong class="tabular-nums">{{ stats().weeklyStreak }}</strong>
+          </div>
+          <span class="streak-label">Semanas</span>
+        </div>
+
+        <div class="week-grid">
+          @for (day of weekDays(); track day.dateKey) {
+            <div
+              class="week-day"
+              [class.is-today]="day.isToday"
+              [class.is-done]="day.completed && !day.isToday"
+            >
+              <span class="weekday-text">{{ day.weekdayLabel }}</span>
+              <span class="day-number tabular-nums">{{ day.dayNumber }}</span>
+              <div class="day-marker">
+                @if (day.completed) {
+                  <span class="fire-emoji" aria-label="Treino concluído">🔥</span>
+                } @else if (day.isPlanned) {
+                  <span class="dot dot--planned"></span>
+                } @else {
+                  <span class="dot dot--rest"></span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="weekly-footer">
+        <span>Meta semanal (Seg • Qua • Sex)</span>
+        <strong class="tabular-nums" [class.goal-reached]="stats().currentWeekCompleted >= stats().weeklyGoal">
+          {{ stats().currentWeekCompleted }} / {{ stats().weeklyGoal }} treinos
+        </strong>
+      </div>
+    </section>
+
+    <!-- Quadro de Nível Atual carregado com o último treino efetuado -->
+    <section class="last-workout-card">
+      <div class="card-top">
+        <div>
+          <span class="card-eyebrow">
+            {{ lastWorkout() ? 'Último treino efetuado' : 'Nível inicial sugerido' }} • {{ currentPlan().name }}
+          </span>
+          @if (lastWorkoutDateLabel(); as dateLabel) {
+            <span class="card-date">Realizado: {{ dateLabel }}</span>
+          } @else {
+            <span class="card-empty">Nenhum treino registrado ainda</span>
+          }
+        </div>
+        <span class="level-pill">Nível {{ displayLevel().level }}</span>
+      </div>
+
+      <div class="card-body">
+        <p class="level-summary">{{ displayLevel().summary }}</p>
+        <p class="level-meta">
+          + 5 min aquecimento •
+          @if (displayTotalMinutes(); as mins) {
+            {{ mins }} min no total
+          } @else {
+            Tempo livre após aquecimento
+          }
+        </p>
+      </div>
+
+      <sr-interval-bar [modality]="modality()" [level]="displayLevel().level" />
+
+      <div class="card-legend">
+        <div class="legend-items">
+          <span><i class="swatch swatch--warm"></i>Aquec.</span>
+          <span><i class="swatch swatch--effort"></i>{{ currentPlan().effortLabel.split(' ')[0] }}</span>
+          <span><i class="swatch swatch--recovery"></i>{{ currentPlan().recoveryLabel.split(' ')[0] }}</span>
+        </div>
+        <a routerLink="/treinos" class="history-link">Ver histórico →</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rodapé fixo logo acima das tabs: texto de conclusão + botão Iniciar -->
+  <footer class="home-cta-footer">
+    @if (todayCompleted()) {
+      <p class="today-status today-status--done">
+        <span>🔥</span>
+        <span>Treino de hoje concluído! Você pode fazer outro quando quiser.</span>
+      </p>
+    } @else {
+      <p class="today-status">Todos os treinos iniciam com 5 min de aquecimento</p>
+    }
+
+    <button type="button" class="btn-start" (click)="startFlow()">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5.14v14l11-7-11-7z" />
+      </svg>
+      <span>Iniciar</span>
+    </button>
+  </footer>
+</div>

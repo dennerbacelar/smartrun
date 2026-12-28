@@ -1,0 +1,170 @@
+@if (state(); as s) {
+  @if (currentStep(); as step) {
+    <div class="timer-page">
+      <!-- Topo do Cronômetro -->
+      <header class="timer-header">
+        <button type="button" class="exit-btn" (click)="requestExit()">Encerrar</button>
+
+        <div class="timer-title">
+          <strong>{{ planShortName() }} • Nível {{ s.level }}</strong>
+          <span>Etapa {{ s.stepIndex + 1 }} de {{ s.steps.length }}</span>
+        </div>
+
+        <div class="audio-controls">
+          <!-- Botão de Voz (Correr / Caminhar) ao lado do alto-falante -->
+          <button
+            type="button"
+            class="icon-btn"
+            [class.voice-active]="voiceEnabled()"
+            [attr.aria-label]="voiceEnabled() ? 'Desativar comando de voz' : 'Ativar comando de voz'"
+            (click)="toggleVoice()"
+          >
+            @if (voiceEnabled()) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 0 1-14 0M12 18v3m-3 0h6" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9v2a3 3 0 0 0 5.12 2.12M15 9.34V6a3 3 0 0 0-5.94-.6" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16.95A7 7 0 0 1 5 11m14 0a7 7 0 0 1-.11 1.23M12 18v3m-3 0h6M3 3l18 18" />
+              </svg>
+            }
+          </button>
+
+          <!-- Botão Alto-falante (Bipes) -->
+          <button
+            type="button"
+            class="icon-btn"
+            [class.sound-muted]="!soundEnabled()"
+            [attr.aria-label]="soundEnabled() ? 'Silenciar bipes' : 'Ativar bipes'"
+            (click)="toggleSound()"
+          >
+            {{ soundEnabled() ? '🔊' : '🔇' }}
+          </button>
+        </div>
+      </header>
+
+      <!-- Centro: Etapa + Anel do Cronômetro -->
+      <section class="timer-center">
+        <span
+          class="stage-badge"
+          [class.stage-badge--warmup]="step.kind === 'warmup'"
+          [class.stage-badge--effort]="step.kind === 'effort'"
+          [class.stage-badge--recovery]="step.kind === 'recovery'"
+        >
+          {{ step.label }}
+        </span>
+        <p class="stage-sub">{{ step.sublabel }}</p>
+
+        <div class="ring-wrapper">
+          <svg viewBox="0 0 220 220" class="ring-svg">
+            <circle cx="110" cy="110" r="96" class="ring-track" />
+            <circle
+              cx="110"
+              cy="110"
+              r="96"
+              class="ring-progress"
+              [attr.stroke]="stageAccentColor()"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringDashOffset()"
+            />
+          </svg>
+          <div class="ring-readout">
+            <span class="time-main tabular-nums">{{ mainTimeFormatted() }}</span>
+            <span class="time-caption">
+              {{ step.isOpen ? 'Tempo decorrido' : 'Restante na etapa' }}
+            </span>
+          </div>
+        </div>
+
+        @if (!(s.isLevel8 && step.isOpen)) {
+          <div class="next-pill">
+            <span class="next-label">A seguir:</span>
+            <strong>
+              @if (nextStep(); as next) {
+                {{ next.label }}
+                @if (!next.isOpen) {
+                  ({{ next.durationSec / 60 }} min)
+                }
+              } @else {
+                🏁 Conclusão do Treino
+              }
+            </strong>
+          </div>
+        }
+      </section>
+
+      <!-- Rodapé: Progresso (Níveis 1-7) ou Apenas Tempo Decorrido (Nível 8) + Controles -->
+      <footer class="timer-footer">
+        @if (s.isLevel8) {
+          <div class="elapsed-card">
+            <span>Tempo total decorrido</span>
+            <strong class="tabular-nums">{{ totalElapsedFormatted() }}</strong>
+          </div>
+
+          @if (step.isOpen) {
+            <div class="level8-actions">
+              <button type="button" class="btn-secondary-full" (click)="timer.togglePause()">
+                {{ s.paused ? '▶ Retomar' : '⏸ Pausar' }}
+              </button>
+              <button type="button" class="btn-finish-full" (click)="timer.finishOpenWorkout()">
+                🏁 Concluir 5KM
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="btn-pause-full"
+              [class.is-paused]="s.paused"
+              (click)="timer.togglePause()"
+            >
+              {{ s.paused ? '▶ Retomar' : '⏸ Pausar' }}
+            </button>
+          }
+        } @else {
+          <div class="progress-block">
+            <div class="progress-header">
+              <span>Progresso do treino</span>
+              <strong class="tabular-nums">{{ overallProgress() }}%</strong>
+            </div>
+
+            <sr-interval-bar [liveSegments]="segmentsProgress()" />
+
+            <div class="progress-times tabular-nums">
+              <span>Decorrido: {{ totalElapsedFormatted() }}</span>
+              <span>Restante: {{ totalRemainingFormatted() }}</span>
+            </div>
+          </div>
+
+          <div class="interval-actions">
+            <button
+              type="button"
+              class="btn-pause"
+              [class.is-paused]="s.paused"
+              (click)="timer.togglePause()"
+            >
+              {{ s.paused ? '▶ Retomar' : '⏸ Pausar' }}
+            </button>
+            <button type="button" class="btn-skip" (click)="timer.skipStep()">
+              Pular ⏭
+            </button>
+          </div>
+        }
+      </footer>
+    </div>
+  }
+}
+
+@if (showExitConfirm()) {
+  <div class="confirm-backdrop">
+    <div class="confirm-sheet" role="dialog" aria-modal="true">
+      <h3>Encerrar treino agora?</h3>
+      <p>O treino atual não será salvo no calendário se você sair antes de concluir.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-stay" (click)="stayInWorkout()">Continuar treino</button>
+        <button type="button" class="btn-leave" (click)="confirmExit()">Sair sem salvar</button>
+      </div>
+    </div>
+  </div>
+}

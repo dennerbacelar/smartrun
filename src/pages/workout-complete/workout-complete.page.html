@@ -1,0 +1,40 @@
+<div class="complete-page">
+  <div class="fire-circle" aria-hidden="true">🔥</div>
+
+  <div class="complete-heading">
+    <span class="eyebrow">Treino Concluído</span>
+    <h1>Parabéns! Dia marcado</h1>
+    <p>Seu calendário semanal e a aba <strong>Treinos</strong> foram atualizados automaticamente.</p>
+  </div>
+
+  @if (record(); as rec) {
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span>Modalidade</span>
+        <strong>{{ modalityShortName() }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Nível</span>
+        <strong class="accent">Nível {{ rec.level }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Tempo</span>
+        <strong class="tabular-nums">{{ durationMinutes() }} min</strong>
+      </div>
+    </div>
+  }
+
+  <div class="week-banner">
+    <span>Meta desta semana</span>
+    <strong>
+      {{ stats().currentWeekCompleted }} / {{ stats().weeklyGoal }} treinos • 🔥 {{ stats().weeklyStreak }} sem.
+    </strong>
+  </div>
+
+  <div class="complete-actions">
+    <button type="button" class="btn-primary" (click)="goHome()">Voltar ao Início</button>
+    <button type="button" class="btn-secondary" (click)="goWorkouts()">
+      Ver no Calendário Mensal
+    </button>
+  </div>
+</div>

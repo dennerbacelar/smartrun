@@ -1,0 +1,20 @@
+@if (isDistance5kPreview()) {
+  <div class="bar-track bar-track--preview">
+    <div class="seg-fill seg-fill--warmup" style="width: 16%"></div>
+    <div class="seg-fill seg-fill--distance5k" style="flex: 1"></div>
+  </div>
+} @else {
+  <div class="bar-track" [class.bar-track--live]="liveSegments() !== null">
+    @for (seg of segments(); track $index) {
+      <div class="seg-slot" [style.width.%]="seg.widthPercent">
+        <div
+          class="seg-fill"
+          [class.seg-fill--warmup]="seg.kind === 'warmup'"
+          [class.seg-fill--effort]="seg.kind === 'effort'"
+          [class.seg-fill--recovery]="seg.kind === 'recovery'"
+          [style.width.%]="seg.fillPercent"
+        ></div>
+      </div>
+    }
+  </div>
+}

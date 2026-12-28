@@ -1,0 +1,73 @@
+<div class="select-page">
+  <header class="select-header">
+    <div class="header-top">
+      <button type="button" class="back-btn" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Voltar</span>
+      </button>
+      <h1>Escolher Treino</h1>
+      <span class="spacer"></span>
+    </div>
+
+    <div class="modality-tabs">
+      <button
+        type="button"
+        [class.active]="modality() === 'esteira'"
+        (click)="selectModality('esteira')"
+      >
+        🏃 Esteira
+      </button>
+      <button
+        type="button"
+        [class.active]="modality() === 'bike'"
+        (click)="selectModality('bike')"
+      >
+        🚴 Bike Indoor
+      </button>
+    </div>
+
+    <div class="legend-row">
+      <span>5 min aquecimento incluso</span>
+      <div class="legend-swatches">
+        <span><i class="swatch swatch--warm"></i>Aquec.</span>
+        <span><i class="swatch swatch--effort"></i>{{ plan().effortLabel.split(' ')[0] }}</span>
+        <span><i class="swatch swatch--recovery"></i>{{ plan().recoveryLabel.split(' ')[0] }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="levels-list">
+    @for (lv of plan().levels; track lv.level) {
+      <button
+        type="button"
+        class="level-card"
+        [class.is-current]="lv.level === lastPerformedLevel()"
+        [class.is-goal5k]="lv.type === 'distance5k'"
+        (click)="chooseLevel(lv.level)"
+      >
+        <div class="level-top">
+          <div class="level-left">
+            <span class="level-badge">{{ lv.level }}</span>
+            <div class="level-info">
+              <div class="level-title-row">
+                <strong>Nível {{ lv.level }}</strong>
+                @if (lv.level === lastPerformedLevel()) {
+                  <span class="tag tag--current">Último / Repetir</span>
+                }
+                @if (lv.type === 'distance5k') {
+                  <span class="tag tag--goal">🏁 Meta Final</span>
+                }
+              </div>
+              <p>{{ lv.summary }}</p>
+            </div>
+          </div>
+          <span class="level-duration tabular-nums">{{ getTotalLabel(lv) }}</span>
+        </div>
+
+        <sr-interval-bar [modality]="modality()" [level]="lv.level" />
+      </button>
+    }
+  </div>
+</div>
